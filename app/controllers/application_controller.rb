@@ -1,7 +1,18 @@
 class ApplicationController < ActionController::Base
-  # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
-  allow_browser versions: :modern
+  include Clerk::Authenticatable
 
-  # Changes to the importmap will invalidate the etag for HTML responses
-  stale_when_importmap_changes
+  protect_from_forgery with: :null_session
+
+  private
+
+  def authenticate_clerk_user!
+    unless clerk.user_id.present?
+
+      render json: { error: "Unauthorized #{clerk.methods}" }, status: :unauthorized
+    end
+  end
+
+  def current_clerk_user_id
+    clerk.user_id
+  end
 end

@@ -42,12 +42,13 @@ gem "image_processing", "~> 1.2"
 
 gem "rails_event_store", "~> 3.2.0"
 
-gem 'clerk-sdk-ruby'
+gem "clerk-sdk-ruby", require: "clerk"
 
 gem 'faraday'
 
 gem 'sidekiq'
 
+gem 'rack-cors'
 
 
 group :development, :test do
