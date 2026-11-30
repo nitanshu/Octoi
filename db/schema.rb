@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_161500) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_213500) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -38,6 +38,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_161500) do
     t.index ["stream", "event_id"], name: "index_event_store_events_in_streams_on_stream_and_event_id", unique: true
     t.index ["stream", "id"], name: "index_event_store_events_in_streams_on_stream_and_id"
     t.index ["stream", "position"], name: "index_event_store_events_in_streams_on_stream_and_position", unique: true
+  end
+
+  create_table "event_user_votes", force: :cascade do |t|
+    t.string "event_id", null: false
+    t.string "clerk_user_id", null: false
+    t.string "direction", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id", "clerk_user_id"], name: "index_event_user_votes_on_event_id_and_clerk_user_id", unique: true
+  end
+
+  create_table "event_vote_counts", force: :cascade do |t|
+    t.string "event_id", null: false
+    t.integer "upvotes_count", default: 0, null: false
+    t.integer "downvotes_count", default: 0, null: false
+    t.integer "total_votes_count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id"], name: "index_event_vote_counts_on_event_id", unique: true
   end
 
   create_table "events", force: :cascade do |t|

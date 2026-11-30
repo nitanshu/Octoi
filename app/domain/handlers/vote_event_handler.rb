@@ -6,22 +6,31 @@ module Handlers
       end
   
       def call(command)
-        fact = case command
-               when Commands::UpvoteEvent
-                 Events::EventUpvoted.build(
-                   event_id: command.event_id,
-                   clerk_user_id: command.clerk_user_id
-                 )
-               when Commands::DownvoteEvent
-                 Events::EventDownvoted.build(
-                   event_id: command.event_id,
-                   clerk_user_id: command.clerk_user_id
-                 )
-               else
-                 raise ArgumentError, "Unsupported command: #{command.class}"
-               end
+        case command
+        when Commands::UpvoteEvent
+          publish(
+            Events::EventUpvoted.build(
+              event_id: command.event_id,
+              clerk_user_id: command.clerk_user_id
+            )
+          )
+        when Commands::DownvoteEvent
+          publish(
+            Events::EventDownvoted.build(
+              event_id: command.event_id,
+              clerk_user_id: command.clerk_user_id
+            )
+          )
+        end
+      end
   
-        @event_store.publish(fact, stream_name: fact.stream_name)
+      private
+  
+      def publish(domain_event)
+        @event_store.publish(
+          domain_event,
+          stream_name: domain_event.stream_name
+        )
       end
     end
   end
