@@ -6,12 +6,12 @@ Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
 
 
-  namespace :api do
-    resources :events, only: [:index] do
-      member do
-        post :upvote
-        post :downvote
+    namespace :api do
+      resources :events, only: [:index] do
+        member do
+          post :upvote, controller: :event_votes
+          post :downvote, controller: :event_votes
+        end
       end
     end
-  end
 end
