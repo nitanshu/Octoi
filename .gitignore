@@ -35,3 +35,7 @@
 log/
 public/
 tmp/
+
+/.env
+/.env.*
+!/.env.example
