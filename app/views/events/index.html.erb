@@ -1,0 +1,54 @@
+<% content_for :title, "Events" %>
+
+<main class="events-page">
+  <header class="events-header">
+    <div>
+      <h1 class="events-heading">Events</h1>
+      <p class="events-subtitle">Upcoming and synced events from Billetto</p>
+    </div>
+    <span class="events-count"><%= pluralize(@events.size, "event") %></span>
+  </header>
+
+  <% if @events.any? %>
+    <section class="events-grid" aria-label="Events list">
+      <% @events.each do |event| %>
+        <article class="event-card">
+          <div class="event-card-media">
+            <% if (image_src = safe_http_url(event.image_url)) %>
+              <%= image_tag image_src, alt: event.title, class: "event-card-image", loading: "lazy" %>
+            <% else %>
+              <div class="event-card-placeholder" aria-hidden="true">
+                <span>No image</span>
+              </div>
+            <% end %>
+          </div>
+
+          <div class="event-card-body">
+            <div class="event-card-meta">
+              <time class="event-card-date" datetime="<%= event.starts_at.iso8601 %>">
+                <%= event_date_label(event) %>
+              </time>
+              <% if event.venue_city.present? %>
+                <span class="event-card-location"><%= event.venue_city %></span>
+              <% end %>
+            </div>
+
+            <h2 class="event-card-title">
+              <% if (event_link = safe_http_url(event.url)) %>
+                <%= link_to event.title, event_link, target: "_blank", rel: "noopener noreferrer" %>
+              <% else %>
+                <%= event.title %>
+              <% end %>
+            </h2>
+
+            <p class="event-card-description"><%= event_brief_description(event) %></p>
+          </div>
+        </article>
+      <% end %>
+    </section>
+  <% else %>
+    <section class="events-empty">
+      <p>No events available yet.</p>
+    </section>
+  <% end %>
+</main>
