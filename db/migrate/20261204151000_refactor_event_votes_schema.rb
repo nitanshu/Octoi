@@ -14,3 +14,4 @@ class RefactorEventVotesSchema < ActiveRecord::Migration[8.1]
     remove_column :event_vote_counts, :total_votes_count, :integer, default: 0, null: false
   end
 end
+ 
