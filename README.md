@@ -16,9 +16,9 @@ cd Octoi
   * Dispatches `Commands::UpvoteEvent` and `Commands::DownvoteEvent` through `Arkency::CommandBus` to `Handlers::VoteEventHandler`.
   * Publishes `Events::EventUpvoted` and `Events::EventDownvoted` (storing `event_id` and `clerk_user_id`) under stream `Event$<event_id>`.
 * **One Vote Per User Per Event (`EventVotesProjector`):**
-  * Tracks per-user vote direction in `EventUserVote` with a unique index on `[event_id, clerk_user_id]`.
+  * Tracks per-user vote direction in `EventUserVote` with a foreign key to `events` and a unique index on `[event_id, clerk_user_id]`.
   * Supports casting a new vote, toggling off when repeating the same vote direction, or switching between upvote and downvote.
-  * Maintains fast aggregate counts (`upvotes_count`, `downvotes_count`, `total_votes_count`) in `EventVoteCount`.
+  * Maintains aggregate counts (`upvotes_count`, `downvotes_count`) in `EventVoteCount` (with a foreign key to `events` and `total_votes_count` computed dynamically as `upvotes_count + downvotes_count`).
 * **Billetto API v3 Integration (`Integrations::BillettoClient` & Rake Task):** Fetches organiser or public events from Billetto API v3 and upserts them into local `Event` records.
 
 ## Prerequisites

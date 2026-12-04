@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_213500) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_151000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -41,7 +41,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_213500) do
   end
 
   create_table "event_user_votes", force: :cascade do |t|
-    t.string "event_id", null: false
+    t.bigint "event_id", null: false
     t.string "clerk_user_id", null: false
     t.string "direction", null: false
     t.datetime "created_at", null: false
@@ -50,10 +50,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_213500) do
   end
 
   create_table "event_vote_counts", force: :cascade do |t|
-    t.string "event_id", null: false
+    t.bigint "event_id", null: false
     t.integer "upvotes_count", default: 0, null: false
     t.integer "downvotes_count", default: 0, null: false
-    t.integer "total_votes_count", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["event_id"], name: "index_event_vote_counts_on_event_id", unique: true
@@ -82,4 +81,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_213500) do
   end
 
   add_foreign_key "event_store_events_in_streams", "event_store_events", column: "event_id", primary_key: "event_id"
+  add_foreign_key "event_user_votes", "events", on_delete: :cascade
+  add_foreign_key "event_vote_counts", "events", on_delete: :cascade
 end

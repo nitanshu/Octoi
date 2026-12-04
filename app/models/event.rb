@@ -5,6 +5,9 @@ require "uri"
 class Event < ApplicationRecord
   CURRENCY_FORMAT = /\A[A-Z]{3}\z/
 
+  has_many :event_user_votes, dependent: :delete_all
+  has_one :event_vote_count, dependent: :delete
+
   normalizes :source, :external_id, :title, :state, :url, :image_url, :currency,
              with: ->(value) { value.is_a?(String) ? value.strip.presence : value }
 
