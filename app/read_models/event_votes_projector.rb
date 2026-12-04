@@ -5,18 +5,22 @@ class EventVotesProjector
     event_id = Integer(event.data.fetch("event_id").to_s, 10)
     clerk_user_id = event.data.fetch("clerk_user_id").to_s
 
-    case event
-    when Events::EventUpvoted
-      upsert_vote!(event_id, clerk_user_id, "upvote")
-    when Events::EventDownvoted
-      upsert_vote!(event_id, clerk_user_id, "downvote")
-    when Events::EventVoteRemoved
-      EventUserVote.where(event_id: event_id, clerk_user_id: clerk_user_id).delete_all
-    else
-      return
-    end
+    ActiveRecord::Base.transaction do
+      Event.lock.find_by(id: event_id)
 
-    recalculate_counts!(event_id)
+      case event
+      when Events::EventUpvoted
+        upsert_vote!(event_id, clerk_user_id, "upvote")
+      when Events::EventDownvoted
+        upsert_vote!(event_id, clerk_user_id, "downvote")
+      when Events::EventVoteRemoved
+        EventUserVote.where(event_id: event_id, clerk_user_id: clerk_user_id).delete_all
+      else
+        return
+      end
+
+      recalculate_counts!(event_id)
+    end
   end
 
   private

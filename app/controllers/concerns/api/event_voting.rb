@@ -22,6 +22,8 @@ module Api
       render json: { error: "Event not found" }, status: :not_found
     rescue Command::ValidationError => e
       render json: { error: e.errors.full_messages.join(", ") }, status: :unprocessable_entity
+    rescue RubyEventStore::WrongExpectedEventVersion, ActiveRecord::RecordNotUnique
+      render json: { error: "Concurrent vote conflict, please try again" }, status: :conflict
     end
 
     def serialize_event(event, count, user_vote)

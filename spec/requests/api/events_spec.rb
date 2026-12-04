@@ -100,5 +100,14 @@ RSpec.describe "Api::Events", type: :request do
       expect(response).to have_http_status(:not_found)
       expect(JSON.parse(response.body)).to eq("error" => "Event not found")
     end
+
+    it "returns 409 conflict instead of 500 if a concurrent conflict escapes retries" do
+      allow(Rails.configuration.command_bus).to receive(:call).and_raise(ActiveRecord::RecordNotUnique, "duplicate")
+
+      post upvote_api_event_path(event)
+
+      expect(response).to have_http_status(:conflict)
+      expect(JSON.parse(response.body)).to eq("error" => "Concurrent vote conflict, please try again")
+    end
   end
 end
