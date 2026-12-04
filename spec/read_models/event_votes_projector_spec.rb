@@ -14,7 +14,7 @@ RSpec.describe EventVotesProjector do
     )
   end
 
-  it "projects upvote, switch, and toggle-off into EventUserVote and EventVoteCount" do
+  it "projects EventUpvoted, EventDownvoted, and EventVoteRemoved idempotently" do
     projector.call(Events::EventUpvoted.build(event_id: event.id.to_s, clerk_user_id: "user_a"))
     projector.call(Events::EventDownvoted.build(event_id: event.id.to_s, clerk_user_id: "user_b"))
 
@@ -23,15 +23,21 @@ RSpec.describe EventVotesProjector do
     expect(counts.downvotes_count).to eq(1)
     expect(counts.total_votes_count).to eq(2)
 
-    # Switch user_a from upvote to downvote
+    # Re-projecting EventUpvoted is idempotent (does not toggle off inside the projector)
+    projector.call(Events::EventUpvoted.build(event_id: event.id.to_s, clerk_user_id: "user_a"))
+    counts.reload
+    expect(counts.upvotes_count).to eq(1)
+    expect(EventUserVote.find_by!(event_id: event.id, clerk_user_id: "user_a").direction).to eq("upvote")
+
+    # Switch user_a to downvote via EventDownvoted
     projector.call(Events::EventDownvoted.build(event_id: event.id.to_s, clerk_user_id: "user_a"))
     counts.reload
     expect(counts.upvotes_count).to eq(0)
     expect(counts.downvotes_count).to eq(2)
     expect(counts.total_votes_count).to eq(2)
 
-    # Toggle off user_a's downvote
-    projector.call(Events::EventDownvoted.build(event_id: event.id.to_s, clerk_user_id: "user_a"))
+    # Remove user_a's vote via EventVoteRemoved
+    projector.call(Events::EventVoteRemoved.build(event_id: event.id.to_s, clerk_user_id: "user_a"))
     counts.reload
     expect(counts.upvotes_count).to eq(0)
     expect(counts.downvotes_count).to eq(1)

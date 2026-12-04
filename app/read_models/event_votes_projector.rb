@@ -4,33 +4,27 @@ class EventVotesProjector
   def call(event)
     event_id = Integer(event.data.fetch("event_id").to_s, 10)
     clerk_user_id = event.data.fetch("clerk_user_id").to_s
-    new_direction =
-      case event
-      when Events::EventUpvoted then "upvote"
-      when Events::EventDownvoted then "downvote"
-      else return
-      end
 
-    record = EventUserVote.find_by(event_id: event_id, clerk_user_id: clerk_user_id)
-
-    if record.nil?
-      EventUserVote.create!(
-        event_id: event_id,
-        clerk_user_id: clerk_user_id,
-        direction: new_direction
-      )
-    elsif record.direction == new_direction
-      # Clicking the same vote again toggles it off so total remains 1 vote max per user
-      record.destroy!
+    case event
+    when Events::EventUpvoted
+      upsert_vote!(event_id, clerk_user_id, "upvote")
+    when Events::EventDownvoted
+      upsert_vote!(event_id, clerk_user_id, "downvote")
+    when Events::EventVoteRemoved
+      EventUserVote.where(event_id: event_id, clerk_user_id: clerk_user_id).delete_all
     else
-      # Switching from upvote to downvote or downvote to upvote
-      record.update!(direction: new_direction)
+      return
     end
 
     recalculate_counts!(event_id)
   end
 
   private
+
+  def upsert_vote!(event_id, clerk_user_id, direction)
+    record = EventUserVote.find_or_initialize_by(event_id: event_id, clerk_user_id: clerk_user_id)
+    record.update!(direction: direction)
+  end
 
   def recalculate_counts!(event_id)
     upvotes = EventUserVote.where(event_id: event_id, direction: "upvote").count

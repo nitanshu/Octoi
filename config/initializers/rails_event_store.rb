@@ -16,7 +16,10 @@ Rails.configuration.to_prepare do
   end
 
   Rails.configuration.event_store.tap do |store|
-    store.subscribe(vote_projector, to: [Events::EventUpvoted, Events::EventDownvoted])
+    store.subscribe(
+      vote_projector,
+      to: [ Events::EventUpvoted, Events::EventDownvoted, Events::EventVoteRemoved ]
+    )
 
     store.subscribe_to_all_events(RailsEventStore::LinkByEventType.new)
     store.subscribe_to_all_events(RailsEventStore::LinkByCorrelationId.new)

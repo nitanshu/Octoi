@@ -13,11 +13,10 @@ cd Octoi
 
 * **Clerk Authentication (`ApplicationController`):** Verifies incoming `Authorization: Bearer <token>` headers, resolves `current_clerk_user_id` from verified session claims, and returns `401 Unauthorized` for unauthenticated requests.
 * **Event Sourcing & CQRS (`AppCommandBus` & `RailsEventStore`):**
-  * Dispatches `Commands::UpvoteEvent` and `Commands::DownvoteEvent` through `Arkency::CommandBus` to `Handlers::VoteEventHandler`.
-  * Publishes `Events::EventUpvoted` and `Events::EventDownvoted` (storing `event_id` and `clerk_user_id`) under stream `Event$<event_id>`.
+  * Dispatches `Commands::UpvoteEvent` and `Commands::DownvoteEvent` through `Arkency::CommandBus` to `Handlers::VoteEventHandler` → `Services::VoteEvent`.
+  * Loads `Aggregates::EventVote` from stream `EventVote$<event_id>$<clerk_user_id>` to enforce toggle/switch rules and publishes `Events::EventUpvoted`, `Events::EventDownvoted`, or `Events::EventVoteRemoved`.
 * **One Vote Per User Per Event (`EventVotesProjector`):**
-  * Tracks per-user vote direction in `EventUserVote` with a foreign key to `events` and a unique index on `[event_id, clerk_user_id]`.
-  * Supports casting a new vote, toggling off when repeating the same vote direction, or switching between upvote and downvote.
+  * Projects `EventUpvoted`, `EventDownvoted`, and `EventVoteRemoved` into `EventUserVote` (with a foreign key to `events` and a unique index on `[event_id, clerk_user_id]`).
   * Maintains aggregate counts (`upvotes_count`, `downvotes_count`) in `EventVoteCount` (with a foreign key to `events` and `total_votes_count` computed dynamically as `upvotes_count + downvotes_count`).
 * **Billetto API v3 Integration (`Integrations::BillettoClient` & Rake Task):** Fetches organiser or public events from Billetto API v3 and upserts them into local `Event` records.
 

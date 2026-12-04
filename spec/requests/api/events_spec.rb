@@ -85,6 +85,13 @@ RSpec.describe "Api::Events", type: :request do
         "total_votes_count" => 0,
         "current_user_vote" => nil
       )
+
+      stream_events = Rails.configuration.event_store.read.stream("EventVote$#{event.id}$#{clerk_user_id}").to_a
+      expect(stream_events.map(&:class)).to eq([
+        Events::EventUpvoted,
+        Events::EventDownvoted,
+        Events::EventVoteRemoved
+      ])
     end
 
     it "returns 404 when the event does not exist" do
