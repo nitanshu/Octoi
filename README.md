@@ -2,6 +2,11 @@
 
 The Ruby on Rails JSON API backend for the **Octoi** event discovery and voting platform. It uses **Clerk** (`clerk-sdk-ruby`) for session JWT authentication, **Rails Event Store (`rails_event_store`)** and **Arkency Command Bus** (`Arkency::CommandBus`) for event-sourced voting (`1 vote per user per event`), and **Billetto API v3** for importing and syncing events.
 
+
+## DEMO
+[Screencast from 2026-12-04 15-45-37.webm](https://github.com/user-attachments/assets/8a2a68fe-c6c8-458d-8bc6-de46495a6d73)
+
+
 ## Repository
 
 ```bash
@@ -151,6 +156,7 @@ export TOKEN="paste_fresh_clerk_jwt_here"
 curl -i http://localhost:3000/api/events
 
 # Authenticated request returns 200
+
 curl -i -H "Authorization: Bearer $TOKEN" http://localhost:3000/api/events
 
 # Upvote event #1
