@@ -7,19 +7,22 @@ module Handlers
     end
 
     def call(command)
-      direction =
-        case command
-        when Commands::UpvoteEvent then :upvote
-        when Commands::DownvoteEvent then :downvote
-        else
-          raise ArgumentError, "Unsupported command: #{command.class}"
-        end
+      direction = handles.fetch(command.class) do
+        raise ArgumentError, "Unsupported command: #{command.class}"
+      end
 
       @voting_service.call(
         event_id: command.event_id,
         clerk_user_id: command.clerk_user_id,
         direction: direction
       )
+    end
+
+    def handles
+      {
+        Commands::UpvoteEvent => :upvote,
+        Commands::DownvoteEvent => :downvote
+      }
     end
   end
 end

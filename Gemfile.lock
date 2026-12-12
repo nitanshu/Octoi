@@ -389,7 +389,13 @@ GEM
     ruby_event_store-browser (3.2.0)
       rack
       ruby_event_store (= 3.2.0)
+    rubyzip (3.7.1)
     securerandom (0.4.1)
+    selenium-webdriver (4.55.0)
+      base64 (~> 0.2)
+      logger (~> 1.4)
+      rubyzip (>= 1.2.2, < 4.0)
+      websocket (~> 1.0)
     sidekiq (8.1.7)
       connection_pool (>= 3.0.0)
       json (>= 2.16.0)
@@ -445,6 +451,7 @@ GEM
       addressable (>= 2.8.0)
       crack (>= 0.4.6)
       hashdiff (>= 0.4.0, < 2.0.0)
+    websocket (1.2.11)
     websocket-driver (0.9.1)
       base64
       websocket-extensions (>= 0.2.0)
@@ -484,6 +491,7 @@ DEPENDENCIES
   rails_event_store (~> 3.2.0)
   rspec-rails
   rubocop-rails-omakase
+  selenium-webdriver
   sidekiq
   solid_cable
   solid_cache

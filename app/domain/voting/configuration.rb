@@ -5,8 +5,9 @@ module Voting
     def call(event_store:, command_bus:)
       vote_handler = Handlers::VoteEventHandler.new(event_store: event_store)
 
-      command_bus.register(Commands::UpvoteEvent, vote_handler)
-      command_bus.register(Commands::DownvoteEvent, vote_handler)
+      vote_handler.handles.each_key do |command_class|
+        command_bus.register(command_class, vote_handler)
+      end
     end
   end
 end
