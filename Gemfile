@@ -41,7 +41,7 @@ gem "thruster", require: false
 gem "image_processing", "~> 2.0", ">= 2.0.3"
 gem "websocket-driver", ">= 0.9.2"
 
-gem "rails_event_store", "~> 3.2.0"
+gem "rails_event_store", "~> 3.3.0"
 
 gem "clerk-sdk-ruby", require: "clerk"
 
