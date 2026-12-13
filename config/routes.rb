@@ -7,7 +7,7 @@ Rails.application.routes.draw do
 
 
     namespace :api do
-      resources :events, only: [:index] do
+      resources :events, only: [ :index ] do
         member do
           post :upvote, controller: :event_votes
           post :downvote, controller: :event_votes

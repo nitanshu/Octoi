@@ -14,11 +14,11 @@ module Aggregates
       normalized = target_direction.to_s
 
       if @direction == normalized
-        apply(Events::EventVoteRemoved.build(event_id: @event_id, clerk_user_id: @clerk_user_id))
+        apply(Events::EventVoteRemoved.strict(event_id: @event_id, clerk_user_id: @clerk_user_id))
       elsif normalized == "upvote"
-        apply(Events::EventUpvoted.build(event_id: @event_id, clerk_user_id: @clerk_user_id))
+        apply(Events::EventUpvoted.strict(event_id: @event_id, clerk_user_id: @clerk_user_id))
       elsif normalized == "downvote"
-        apply(Events::EventDownvoted.build(event_id: @event_id, clerk_user_id: @clerk_user_id))
+        apply(Events::EventDownvoted.strict(event_id: @event_id, clerk_user_id: @clerk_user_id))
       else
         raise ArgumentError, "Unsupported vote direction: #{target_direction.inspect}"
       end

@@ -44,11 +44,11 @@ gem "rails_event_store", "~> 3.2.0"
 
 gem "clerk-sdk-ruby", require: "clerk"
 
-gem 'faraday'
+gem "faraday"
 
-gem 'sidekiq'
+gem "sidekiq"
 
-gem 'rack-cors'
+gem "rack-cors"
 
 
 group :development, :test do
@@ -63,7 +63,7 @@ group :development, :test do
 
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
-  gem 'rspec-rails'
+  gem "rspec-rails"
   gem "dotenv"
 end
 
@@ -73,8 +73,7 @@ group :development do
 end
 
 group :test do
-  gem 'capybara'
-  gem 'selenium-webdriver'
-  gem 'webmock' 
+  gem "capybara"
+  gem "selenium-webdriver"
+  gem "webmock"
 end
-

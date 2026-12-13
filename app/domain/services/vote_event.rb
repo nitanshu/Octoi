@@ -5,6 +5,7 @@ module Services
     MAX_CONFLICT_RETRIES = 3
 
     def initialize(event_store: Rails.configuration.event_store)
+      @event_store = event_store
       @repository = AggregateRoot::Repository.new(event_store)
     end
 
@@ -22,9 +23,13 @@ module Services
             clerk_user_id: normalized_user_id
           )
 
+          published_events = nil
           @repository.with_aggregate(aggregate, stream_name) do |vote|
             vote.vote(direction)
+            published_events = aggregate.unpublished_events.to_a
           end
+
+          link_secondary_streams(published_events, primary_stream: stream_name)
         end
       end
     end
@@ -36,6 +41,16 @@ module Services
       Event.lock.find_by(id: numeric_id)
     rescue ArgumentError
       nil
+    end
+
+    def link_secondary_streams(published_events, primary_stream:)
+      Array(published_events).each do |domain_event|
+        domain_event.stream_names.each do |stream|
+          next if stream == primary_stream
+
+          @event_store.link(domain_event.event_id, stream_name: stream)
+        end
+      end
     end
 
     def with_conflict_retry

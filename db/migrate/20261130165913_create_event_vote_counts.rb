@@ -8,7 +8,7 @@ class CreateEventVoteCounts < ActiveRecord::Migration[8.1]
 
       t.timestamps
     end
-    
+
     add_index :event_vote_counts, :event_id, unique: true
   end
 end

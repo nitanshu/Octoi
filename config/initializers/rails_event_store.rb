@@ -15,8 +15,6 @@ Rails.configuration.to_prepare do
   event_store.subscribe_to_all_events(RailsEventStore::LinkByCorrelationId.new)
   event_store.subscribe_to_all_events(RailsEventStore::LinkByCausationId.new)
 
-  [
-    Voting::Configuration.new,
-    EventVotes::Configuration.new
-  ].each { |module_config| module_config.call(event_store: event_store, command_bus: command_bus) }
+  Voting.subscriptions(event_store, command_bus)
+  EventVotes.subscriptions(event_store)
 end

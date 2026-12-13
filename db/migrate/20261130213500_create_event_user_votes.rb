@@ -8,6 +8,6 @@ class CreateEventUserVotes < ActiveRecord::Migration[8.1]
       t.timestamps
     end
 
-    add_index :event_user_votes, [:event_id, :clerk_user_id], unique: true
+    add_index :event_user_votes, [ :event_id, :clerk_user_id ], unique: true
   end
 end
