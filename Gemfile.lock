@@ -168,7 +168,7 @@ GEM
     jbuilder (2.15.1)
       actionview (>= 7.0.0)
       activesupport (>= 7.0.0)
-    json (3.2.0)
+    json (3.3.0)
     jwt (3.3.2)
       base64
     kamal (2.12.0)
@@ -324,7 +324,7 @@ GEM
       prism (>= 1.6.0)
       rbs (>= 4.0.0)
       tsort
-    redis-client (0.31.0)
+    redis-client (0.32.0)
       connection_pool
     regexp_parser (2.13.4)
     reline (0.7.0)
@@ -396,7 +396,7 @@ GEM
       logger (~> 1.4)
       rubyzip (>= 1.2.2, < 4.0)
       websocket (~> 1.0)
-    sidekiq (8.1.7)
+    sidekiq (8.1.8)
       connection_pool (>= 3.0.0)
       json (>= 2.16.0)
       logger (>= 1.7.0)
